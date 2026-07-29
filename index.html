@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerBrief — Find Your Legal Specialisation | @amateur_lawyers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --teal:#08A1A7;
+    --teal-dark:#056468;
+    --teal-deeper:#043F42;
+    --pink:#E8A0A0;
+    --pink-deep:#C97878;
+    --cream:#FFF4C0;
+    --cream-soft:#FFFAE0;
+    --ink:#14181A;
+    --paper:#FFFDF8;
+    --white:#FFFFFF;
+    --grey:#6B6F70;
+    --line:#E7E2D4;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+  .serif{ font-family:'Newsreader',serif; }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 32px;
+    border-bottom:1px solid var(--line);
+    background:var(--paper);
+    position:sticky; top:0; z-index:20;
+  }
+  .brand{
+    font-family:'Newsreader',serif; font-weight:600; font-size:20px; letter-spacing:0.2px;
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .brand .dot{ color:var(--teal); }
+  .topbar .handle{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--grey);
+    letter-spacing:0.5px;
+  }
+  .topbar-right{ display:flex; align-items:center; gap:22px; }
+  .nav-link{
+    background:none; border:none; cursor:pointer; font-family:'Inter',sans-serif;
+    font-size:13.5px; font-weight:600; color:var(--teal-dark); padding:0;
+    border-bottom:1.5px solid transparent; transition:border-color .15s ease;
+  }
+  .nav-link:hover{ border-bottom-color:var(--teal-dark); }
+
+  .wrap{ max-width:860px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- screens ---------- */
+  .screen{ display:none; animation:fadein .4s ease; }
+  .screen.active{ display:block; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- intro ---------- */
+  .intro{ padding:64px 0 80px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:2px;
+    color:var(--teal-dark); text-transform:uppercase; font-weight:600;
+    display:inline-flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .eyebrow::before{ content:''; width:26px; height:1.5px; background:var(--teal); display:inline-block; }
+  h1.title{
+    font-family:'Newsreader',serif; font-weight:600; font-size:52px; line-height:1.06;
+    margin:0 0 20px; letter-spacing:-0.5px;
+  }
+  h1.title em{ font-style:italic; color:var(--teal-dark); font-weight:500; }
+  .lede{ font-size:18px; line-height:1.6; color:#3A3D3E; max-width:560px; margin:0 0 36px; }
+
+  .stat-row{ display:flex; gap:28px; margin:36px 0 44px; flex-wrap:wrap; }
+  .stat{ }
+  .stat .num{ font-family:'Newsreader',serif; font-size:30px; font-weight:600; color:var(--teal-dark); }
+  .stat .lab{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--grey); letter-spacing:0.5px; text-transform:uppercase; margin-top:2px;}
+
+  .btn-primary{
+    background:var(--teal); color:var(--white); border:none;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:16px;
+    padding:16px 34px; border-radius:6px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:10px;
+    transition:transform .15s ease, background .15s ease;
+    box-shadow:0 2px 0 var(--teal-deeper);
+  }
+  .btn-primary:hover{ background:var(--teal-dark); transform:translateY(-1px); }
+  .btn-primary:active{ transform:translateY(1px); box-shadow:none; }
+  .btn-secondary{
+    background:transparent; color:var(--teal-dark); border:1.5px solid var(--teal);
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px;
+    padding:12px 24px; border-radius:6px; cursor:pointer;
+  }
+  .btn-ghost{
+    background:transparent; border:none; color:var(--grey);
+    font-family:'Inter',sans-serif; font-size:14px; cursor:pointer; text-decoration:underline;
+  }
+
+  .btn-secondary-inline{ margin-left:14px; }
+
+  .trait-preview{
+    margin-top:56px; padding-top:32px; border-top:1px solid var(--line);
+  }
+
+  /* ---------- library ---------- */
+  .library{ padding:44px 0 90px; }
+  .lib-back{ margin-bottom:20px; }
+  .lib-title{ font-family:'Newsreader',serif; font-weight:600; font-size:38px; margin:0 0 14px; }
+  .library .lede{ margin-bottom:40px; }
+  .lib-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media (max-width:760px){ .lib-grid{ grid-template-columns:1fr; } }
+  .lib-card{
+    background:var(--white); border:1.5px solid var(--line); border-radius:10px;
+    padding:22px 24px; cursor:pointer; transition:border-color .15s ease;
+  }
+  .lib-card:hover{ border-color:var(--teal); }
+  .lib-card.expanded{ border-color:var(--teal-deeper); background:var(--cream-soft); grid-column:1/-1; cursor:default; }
+  .lib-card-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; cursor:pointer; }
+  .lib-card-name{ font-family:'Newsreader',serif; font-weight:600; font-size:19px; margin:0 0 6px; line-height:1.25; }
+  .lib-card-tagline{ font-size:13px; color:#4A4D4E; line-height:1.5; }
+  .lib-card-toggle{ font-family:'IBM Plex Mono',monospace; font-size:16px; color:var(--teal-dark); flex-shrink:0; }
+  .lib-card-body{ margin-top:18px; padding-top:18px; border-top:1px solid var(--line); display:none; }
+  .lib-card.expanded .lib-card-body{ display:block; }
+  .lib-card-body .lcb-desc{ font-size:14.5px; line-height:1.65; color:#333; margin-bottom:18px; }
+  .lcb-grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:16px; }
+  @media (max-width:640px){ .lcb-grid{ grid-template-columns:1fr; } }
+  .lcb-block .lcb-label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:1px; color:var(--pink-deep); text-transform:uppercase; font-weight:700; display:block; margin-bottom:8px; }
+  .lcb-block ul{ margin:0; padding-left:18px; }
+  .lcb-block li{ font-size:13.5px; line-height:1.6; color:#333; margin-bottom:5px; }
+  .lcb-salary{
+    display:inline-block; background:var(--teal); color:var(--white); border-radius:6px;
+    padding:9px 14px; font-family:'IBM Plex Mono',monospace; font-size:12px; margin-top:4px;
+  }
+  .trait-preview .head{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:1.5px; color:var(--grey); text-transform:uppercase; margin-bottom:16px;}
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; padding:6px 12px;
+    border:1px solid var(--line); border-radius:100px; color:#4A4D4E; background:var(--white);
+  }
+
+  .name-input-block{ margin-top:28px; max-width:360px; }
+  .name-label{ display:block; font-size:10.5px; letter-spacing:1px; color:var(--grey); margin-bottom:8px; }
+  .name-input{
+    width:100%; padding:13px 16px; border:1.5px solid var(--line); border-radius:8px;
+    font-family:'Inter',sans-serif; font-size:15px; color:var(--ink); background:var(--white);
+    outline:none; transition:border-color .15s ease;
+  }
+  .name-input:focus{ border-color:var(--teal); }
+
+  /* ---------- quiz ---------- */
+  .quiz{ padding:56px 0 90px; }
+  .progress-row{ display:flex; align-items:center; gap:16px; margin-bottom:40px; }
+  .progress-track{ flex:1; height:4px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--teal); border-radius:4px; transition:width .3s ease; }
+  .progress-num{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--teal-dark); font-weight:600; white-space:nowrap; }
+
+  .q-page{ display:flex; flex-direction:column; gap:16px; }
+  .q-block{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:32px 36px; position:relative; overflow:hidden;
+  }
+  .q-block::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, var(--pink-deep), var(--cream), var(--teal));
+  }
+  .q-block.unanswered{ border-color:var(--pink-deep); }
+  .q-top-row{ display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .q-num-badge{
+    width:42px; height:42px; border-radius:50%; background:var(--teal-deeper);
+    color:var(--cream-soft); font-family:'Newsreader',serif; font-weight:600; font-size:18px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .q-of-total{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--grey); letter-spacing:0.5px; }
+  .q-text{ font-family:'Newsreader',serif; font-size:22px; font-weight:500; line-height:1.4; margin:0 0 26px; }
+
+  .scale-h{ display:flex; justify-content:space-between; align-items:center; gap:10px; max-width:420px; }
+  .scale-circle{
+    flex:1; max-width:58px; aspect-ratio:1; border-radius:50%;
+    border:2.5px solid var(--cc, var(--line)); background:var(--white); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:14px; color:var(--cc, var(--grey));
+    transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .scale-circle:hover{ transform:scale(1.08); }
+  .scale-circle.selected{ background:var(--cc); color:var(--white); transform:scale(1.14); box-shadow:0 4px 12px rgba(20,24,26,0.18); }
+  .scale-labels-h{
+    display:flex; justify-content:space-between; margin-top:12px; max-width:420px;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--grey); letter-spacing:0.3px;
+  }
+
+  .quiz-nav-right{ display:flex; align-items:center; gap:16px; }
+  .nav-warning{
+    font-family:'Inter',sans-serif; font-size:13px; color:var(--pink-deep); font-weight:600;
+    opacity:0; transition:opacity .15s ease;
+  }
+  .nav-warning.show{ opacity:1; }
+  .btn-next{ padding:13px 30px; }
+
+  .quiz-nav{ display:flex; justify-content:space-between; align-items:center; margin-top:28px; }
+
+  /* ---------- loading ---------- */
+  .loading{ padding:140px 0; text-align:center; }
+  .loading .serif{ font-size:24px; margin-bottom:10px; }
+  .loading .mono{ font-size:12px; color:var(--grey); }
+  .spinner{
+    width:34px; height:34px; border-radius:50%;
+    border:3px solid var(--line); border-top-color:var(--teal);
+    margin:0 auto 26px; animation:spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ---------- results / verdict ---------- */
+  .verdict{ padding:52px 0 100px; }
+
+  .report-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-bottom:20px; margin-bottom:36px; border-bottom:2px solid var(--ink);
+  }
+  .report-header .mono{ font-size:11px; letter-spacing:1px; color:var(--grey); }
+
+  .picker-intro{ margin-bottom:32px; max-width:640px; }
+  .verdict-eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:var(--pink-deep); text-transform:uppercase; font-weight:600; margin-bottom:14px;}
+  .picker-title{ font-family:'Newsreader',serif; font-weight:600; font-size:30px; margin:0 0 12px; }
+  .picker-sub{ font-size:15.5px; line-height:1.6; color:#3A3D3E; margin:0; }
+
+  .path-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:44px; }
+  @media (max-width:760px){ .path-cards{ grid-template-columns:1fr; } }
+  .path-card{
+    background:var(--white); border:2px solid var(--line); border-radius:12px;
+    padding:24px 22px; cursor:pointer; text-align:left; font-family:inherit;
+    transition:border-color .15s ease, transform .15s ease; position:relative;
+  }
+  .path-card:hover{ border-color:var(--pink-deep); transform:translateY(-2px); }
+  .path-card.selected{ border-color:var(--teal); background:var(--cream-soft); }
+  .path-card .rank-badge{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--white); background:var(--teal-deeper);
+    display:inline-block; padding:3px 9px; border-radius:100px; margin-bottom:12px; letter-spacing:0.5px;
+  }
+  .path-card.selected .rank-badge{ background:var(--teal); }
+  .path-card .pc-name{ font-family:'Newsreader',serif; font-weight:600; font-size:18px; margin:0 0 6px; line-height:1.25; }
+  .path-card .pc-pct{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--teal-dark); font-weight:700; margin-bottom:10px; }
+  .path-card .pc-tagline{ font-size:13px; line-height:1.5; color:#4A4D4E; margin-bottom:14px; }
+  .path-card .pc-cta{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--pink-deep); font-weight:700; letter-spacing:0.5px; }
+  .path-card.selected .pc-cta{ color:var(--teal-dark); }
+
+  .selected-detail{
+    background:var(--white); border:2px solid var(--ink); border-radius:6px; padding:40px 44px; margin-bottom:8px;
+  }
+  .sd-header{ margin-bottom:26px; }
+  .sd-eyebrow{ font-size:11px; letter-spacing:1.5px; color:var(--teal-dark); font-weight:700; margin-bottom:8px; }
+  .sd-name{ font-family:'Newsreader',serif; font-style:italic; font-weight:600; font-size:34px; color:var(--teal-deeper); margin:0 0 12px; line-height:1.1; }
+  .match-badge{
+    display:inline-flex; align-items:center; gap:8px; background:var(--cream);
+    border:1px solid var(--pink-deep); border-radius:100px; padding:7px 16px;
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; font-weight:600; color:var(--teal-deeper);
+  }
+
+  .chart-row{ display:flex; gap:36px; align-items:center; flex-wrap:wrap; margin:12px 0 8px; }
+  .chart-box{ width:280px; height:280px; flex-shrink:0; }
+  .chart-side{ flex:1; min-width:220px; }
+  .desc-block p{ font-size:15px; line-height:1.65; color:#333; margin:0 0 14px; }
+  .salary-chip{
+    display:inline-block; background:var(--teal); color:var(--white); border-radius:8px;
+    padding:12px 18px; font-family:'IBM Plex Mono',monospace; font-size:13px; margin-top:6px;
+  }
+  .salary-chip .lab{ display:block; font-size:10px; letter-spacing:1px; opacity:.85; margin-bottom:3px; text-transform:uppercase;}
+
+  .roadmap-for{ font-size:13px; color:var(--pink-deep); font-weight:600; margin-left:4px; }
+  .sd-skills-hiring{ margin-top:30px; padding-top:26px; border-top:1px dashed var(--line); }
+
+  .print-report{ display:none; }
+
+  /* ---------- NEW FEATURE: roadmap ---------- */
+  .roadmap-section{ margin-top:52px; }
+  .roadmap-head{ margin-bottom:8px; }
+  .roadmap-eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:var(--teal-dark); text-transform:uppercase; font-weight:700; display:flex; align-items:center; gap:10px;}
+  .roadmap-eyebrow .new-tag{ background:var(--pink); color:var(--teal-deeper); font-size:10px; padding:3px 8px; border-radius:100px; letter-spacing:0.5px; }
+  .roadmap-title{ font-family:'Newsreader',serif; font-size:28px; font-weight:600; margin:10px 0 8px; }
+  .roadmap-sub{ font-size:15px; color:var(--grey); margin:0 0 32px; max-width:600px; }
+
+  .roadmap-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:28px; }
+  @media (max-width:640px){ .roadmap-grid{ grid-template-columns:1fr; } }
+  .rm-card{
+    background:var(--cream-soft); border:1px solid var(--line); border-radius:12px; padding:24px;
+  }
+  .rm-card .rm-label{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--pink-deep); letter-spacing:1px; text-transform:uppercase; font-weight:700; margin-bottom:10px; display:block;}
+  .rm-card .rm-text{ font-size:15px; line-height:1.55; color:var(--ink); }
+  .rm-card.wide{ grid-column:1/-1; }
+
+  .timeline{ background:var(--white); border:1px solid var(--line); border-radius:12px; padding:8px 0; }
+  .tl-row{ display:flex; padding:20px 28px; border-bottom:1px solid var(--line); gap:24px; }
+  .tl-row:last-child{ border-bottom:none; }
+  .tl-phase{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--teal-dark); font-weight:700; width:150px; flex-shrink:0; padding-top:2px;}
+  .tl-content{ font-size:14.5px; line-height:1.6; color:#333; }
+
+  .verdict-actions{ display:flex; gap:14px; margin-top:44px; flex-wrap:wrap; }
+
+  footer{ padding:40px 0 60px; border-top:1px solid var(--line); margin-top:20px; }
+  footer .foot-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;}
+  footer .mono{ font-size:12px; color:var(--grey); }
+
+  @media (max-width:640px){
+    .topbar{ padding:18px 20px; }
+    h1.title{ font-size:36px; }
+    .q-block{ padding:24px 20px; }
+    .q-text{ font-size:19px; margin-bottom:22px; }
+    .q-num-badge{ width:36px; height:36px; font-size:16px; }
+    .scale-h{ gap:6px; max-width:100%; }
+    .scale-circle{ max-width:42px; font-size:12px; border-width:2px; }
+    .scale-labels-h{ font-size:10px; max-width:100%; }
+    .quiz-nav{ flex-wrap:wrap; gap:12px; }
+    .quiz-nav-right{ width:100%; justify-content:space-between; }
+    .selected-detail{ padding:26px 22px; }
+    .report-header{ flex-direction:column; align-items:flex-start; gap:6px; }
+    .chart-row{ flex-direction:column; }
+    .chart-box{ width:240px; height:240px; }
+  }
+
+  /* ==========================================================
+     PRINT — the "expert counsellor's report" view.
+     Interactive UI is hidden; a formatted report takes over.
+  ========================================================== */
+  @media print{
+    .topbar, footer, .verdict-actions, .picker-intro, .path-cards,
+    .selected-detail, .roadmap-section, .report-header { display:none !important; }
+    body{ background:#fff; }
+    .print-report{ display:block !important; font-family:'Inter',sans-serif; color:#14181A; }
+
+    .pr-letterhead{
+      display:flex; justify-content:space-between; align-items:flex-end;
+      border-bottom:3px solid #14181A; padding-bottom:16px; margin-bottom:28px;
+    }
+    .pr-letterhead .pr-brand{ font-family:'Newsreader',serif; font-weight:700; font-size:24px; }
+    .pr-letterhead .pr-meta{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-align:right; color:#555; line-height:1.6; }
+
+    .pr-title{ font-family:'Newsreader',serif; font-weight:600; font-size:15px; letter-spacing:1px; text-transform:uppercase; color:#555; margin:0 0 4px; }
+    .pr-prepared-for{ font-family:'Newsreader',serif; font-size:26px; font-weight:600; margin:0 0 26px; }
+
+    .pr-section{ margin-bottom:26px; page-break-inside:avoid; }
+    .pr-section h3{
+      font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+      color:#08A1A7; border-bottom:1px solid #ddd; padding-bottom:6px; margin:0 0 12px;
+    }
+    .pr-section p{ font-size:12.5px; line-height:1.7; margin:0 0 10px; color:#222; }
+
+    .pr-path-block{ border:1px solid #ccc; border-radius:6px; padding:16px 18px; margin-bottom:14px; page-break-inside:avoid; }
+    .pr-path-block .pr-path-name{ font-family:'Newsreader',serif; font-weight:600; font-size:16px; margin:0 0 4px; }
+    .pr-path-block .pr-path-pct{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:#08A1A7; font-weight:700; margin-bottom:8px; }
+    .pr-path-block p{ font-size:12px; margin:0 0 8px; }
+    .pr-path-block .pr-salary{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:#333; }
+
+    .pr-roadmap-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .pr-rm-item{ border:1px solid #ddd; border-radius:6px; padding:12px 14px; }
+    .pr-rm-item .pr-rm-label{ font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.8px; text-transform:uppercase; color:#C97878; font-weight:700; display:block; margin-bottom:6px; }
+    .pr-rm-item .pr-rm-text{ font-size:11.5px; line-height:1.55; }
+
+    .pr-timeline-row{ display:flex; gap:14px; padding:10px 0; border-bottom:1px solid #eee; }
+    .pr-timeline-row .pr-phase{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#08A1A7; font-weight:700; width:110px; flex-shrink:0; }
+    .pr-timeline-row .pr-text{ font-size:11.5px; line-height:1.55; }
+
+    .pr-signoff{ margin-top:32px; padding-top:16px; border-top:1px solid #ccc; }
+    .pr-signoff .pr-sign-name{ font-family:'Newsreader',serif; font-style:italic; font-size:15px; margin-bottom:2px; }
+    .pr-signoff .pr-sign-role{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:#666; }
+    .pr-disclaimer{ margin-top:20px; font-size:9.5px; color:#888; line-height:1.5; font-style:italic; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">CareerBrief<span class="dot">.</span></div>
+  <div class="topbar-right">
+    <button class="nav-link" onclick="openLibrary()">Career Library</button>
+    <div class="handle">@AMATEUR_LAWYERS</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===================== INTRO ===================== -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro">
+      <div class="eyebrow">A Legal Career Discovery Tool</div>
+      <h1 class="title">You didn't choose law to end up<br><em>guessing</em> your specialisation.</h1>
+      <p class="lede">30 questions. 20 real legal career paths. A scored match, an honest breakdown of what the work actually looks like — and an actual plan for what to do next.</p>
+      <button class="btn-primary" onclick="startQuiz()">Start the assessment →</button>
+      <button class="btn-secondary btn-secondary-inline" onclick="openLibrary()">Browse all 20 paths first</button>
+
+      <div class="stat-row">
+        <div class="stat"><div class="num">30</div><div class="lab">Questions</div></div>
+        <div class="stat"><div class="num">20</div><div class="lab">Career Paths</div></div>
+        <div class="stat"><div class="num">10</div><div class="lab">Traits Measured</div></div>
+        <div class="stat"><div class="num">~7</div><div class="lab">Minutes</div></div>
+      </div>
+
+      <div class="name-input-block">
+        <label for="student-name" class="name-label mono">YOUR NAME (OPTIONAL — PERSONALISES YOUR REPORT)</label>
+        <input type="text" id="student-name" class="name-input" placeholder="e.g. Ananya Sharma">
+      </div>
+
+      <div class="trait-preview">
+        <div class="head">What this actually measures</div>
+        <div class="chip-row" id="trait-chips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CAREER LIBRARY ===================== -->
+  <div class="screen" id="screen-library">
+    <div class="library">
+      <button class="btn-ghost lib-back" onclick="showScreen('screen-intro')">← back</button>
+      <div class="eyebrow">Reference</div>
+      <h2 class="lib-title serif">The Career Path Library</h2>
+      <p class="lede">All 20 paths this tool assesses against — browse freely, no quiz required. Each entry covers what the work actually involves, who hires for it, the skills it rewards, and realistic starting pay.</p>
+      <div class="lib-grid" id="lib-grid"></div>
+    </div>
+  </div>
+
+  <!-- ===================== QUIZ ===================== -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz">
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-num mono" id="progress-num">PAGE 1 / 6</div>
+      </div>
+      <div class="q-page" id="q-page"></div>
+      <div class="quiz-nav">
+        <button class="btn-ghost" id="back-btn" onclick="prevPage()">← back</button>
+        <div class="quiz-nav-right">
+          <span class="nav-warning" id="nav-warning">Answer all 5 to continue</span>
+          <button class="btn-primary btn-next" id="next-btn" onclick="nextPage()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== LOADING ===================== -->
+  <div class="screen" id="screen-loading">
+    <div class="loading">
+      <div class="spinner"></div>
+      <div class="serif">Weighing the evidence...</div>
+      <div class="mono">Matching your responses against 20 specialisations</div>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTS ===================== -->
+  <div class="screen" id="screen-results">
+    <div class="verdict">
+
+      <div class="report-header">
+        <div class="case-no mono">CAREERBRIEF · RESULT NO. <span id="case-no"></span></div>
+        <div class="case-date mono" id="case-date"></div>
+      </div>
+
+      <div class="picker-intro">
+        <div class="verdict-eyebrow">Your Top 3 Paths</div>
+        <h2 class="picker-title serif" id="picker-greeting">Three matches worth considering</h2>
+        <p class="picker-sub">A good counsellor doesn't hand you one verdict and walk off — here are your three strongest-fitting paths, each in real detail. Read all three, then choose which one you want the full 12-month plan for.</p>
+      </div>
+
+      <div class="path-cards" id="path-cards"></div>
+
+      <div class="selected-detail" id="selected-detail">
+        <div class="sd-header">
+          <div class="sd-eyebrow mono" id="sd-eyebrow">PLAN SELECTED FOR</div>
+          <h3 class="sd-name" id="sd-name"></h3>
+          <div class="match-badge" id="sd-badge"></div>
+        </div>
+
+        <div class="chart-row">
+          <div class="chart-box"><canvas id="radar-chart"></canvas></div>
+          <div class="chart-side">
+            <div class="desc-block" id="sd-desc"></div>
+            <div class="salary-chip">
+              <span class="lab">Indicative Fresher CTC (India)</span>
+              <span id="sd-salary"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lcb-grid sd-skills-hiring">
+          <div class="lcb-block">
+            <span class="lcb-label">Key Skills This Path Rewards</span>
+            <ul id="sd-skills"></ul>
+          </div>
+          <div class="lcb-block">
+            <span class="lcb-label">Who Hires For This</span>
+            <ul id="sd-hiring"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW FEATURE -->
+      <div class="roadmap-section">
+        <div class="roadmap-head">
+          <div class="roadmap-eyebrow">New <span class="new-tag">ADDED</span></div>
+          <div class="roadmap-title">Your First 12 Months <span class="roadmap-for mono" id="roadmap-for"></span></div>
+          <p class="roadmap-sub">A match tells you what you are. This tells you what to actually do about it — starting this month, not "eventually."</p>
+        </div>
+
+        <div class="roadmap-grid">
+          <div class="rm-card">
+            <span class="rm-label">Do This First</span>
+            <div class="rm-text" id="rm-firstmove"></div>
+          </div>
+          <div class="rm-card">
+            <span class="rm-label">Certification / Courses</span>
+            <div class="rm-text" id="rm-cert"></div>
+          </div>
+          <div class="rm-card">
+            <span class="rm-label">Target For Internships</span>
+            <div class="rm-text" id="rm-internship"></div>
+          </div>
+          <div class="rm-card">
+            <span class="rm-label">Read / Follow</span>
+            <div class="rm-text" id="rm-resource"></div>
+          </div>
+        </div>
+
+        <div class="timeline" id="rm-timeline"></div>
+      </div>
+
+      <!-- Print-only counsellor's report (hidden on screen, shown on print/PDF) -->
+      <div class="print-report" id="print-report"></div>
+
+      <div class="verdict-actions">
+        <button class="btn-primary" onclick="restartQuiz()">Retake the assessment</button>
+        <button class="btn-secondary" onclick="window.print()">Download Full Report (PDF)</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="wrap foot-row">
+    <div class="mono">MADE BY @AMATEUR_LAWYERS</div>
+    <div class="mono">CareerBrief — a legal career discovery tool for Indian law students</div>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   TRAITS
+========================================================= */
+const TRAITS = [
+  { key:'analytical',   label:'Analytical Rigor' },
+  { key:'advocacy',      label:'Advocacy & Persuasion' },
+  { key:'research',      label:'Research Depth' },
+  { key:'people',        label:'People Orientation' },
+  { key:'risk',          label:'Risk Tolerance' },
+  { key:'structure',     label:'Structure Preference' },
+  { key:'commercial',    label:'Commercial Instinct' },
+  { key:'justice',       label:'Social Justice Drive' },
+  { key:'precision',     label:'Detail Precision' },
+  { key:'oral',          label:'Oral Expression' },
+];
+
+document.getElementById('trait-chips').innerHTML = TRAITS.map(t => `<span class="chip">${t.label}</span>`).join('');
+
+/* =========================================================
+   QUESTIONS  (30 total, Likert 1-5, dir: +1 or -1)
+========================================================= */
+const QUESTIONS = [
+  { trait:'analytical', dir:1,  text:"I'd rather spend an hour solving one hard problem than quickly finish ten easy ones." },
+  { trait:'advocacy',   dir:1,  text:"I love the feeling of winning someone over in an argument." },
+  { trait:'research',   dir:1,  text:"If a question is unclear, I like digging deeper to find the real answer." },
+  { trait:'people',     dir:1,  text:"Talking to people gives me more energy than working alone." },
+  { trait:'risk',       dir:1,  text:"A risky, unpredictable situation excites me more than it stresses me." },
+  { trait:'structure',  dir:1,  text:"I work best when there's a clear, step-by-step process to follow." },
+  { trait:'commercial', dir:1,  text:"I'm naturally curious about how a business actually makes money." },
+  { trait:'justice',    dir:1,  text:"I'd take a lower-paying job if it meant helping change someone's life." },
+  { trait:'precision',  dir:1,  text:"A single wrong word in a document bothers me until I fix it." },
+  { trait:'oral',       dir:1,  text:"I think better out loud than while staring at a blank page." },
+
+  { trait:'analytical', dir:1,  text:"I naturally break big problems into smaller parts before solving them." },
+  { trait:'advocacy',   dir:1,  text:"I enjoy guessing the other side's best argument before they say it." },
+  { trait:'research',   dir:1,  text:"I'd rather read the full document than just a short summary." },
+  { trait:'people',     dir:1,  text:"I can build trust with a stranger in just one conversation." },
+  { trait:'risk',       dir:1,  text:"I'd rather try a bold new idea than play it safe with an old one." },
+  { trait:'structure',  dir:1,  text:"A job with the same daily routine sounds better than one that's always different." },
+  { trait:'commercial', dir:1,  text:"Reading news about a company being bought or funded genuinely interests me." },
+  { trait:'justice',    dir:1,  text:"Stories about unfairness make me want to do something about it." },
+  { trait:'precision',  dir:1,  text:"I check my own work many times, even under a tight deadline." },
+  { trait:'oral',       dir:1,  text:"Unplanned conversations don't make me nervous — I think well on my feet." },
+
+  { trait:'analytical', dir:-1, text:"I'd rather someone just tell me the answer than explain how they got it." },
+  { trait:'advocacy',   dir:-1, text:"I'd rather work behind the scenes than argue in front of people." },
+  { trait:'research',   dir:-1, text:"Once I find an answer that works, I move on quickly." },
+  { trait:'people',     dir:-1, text:"A full day of meetings tires me out more than it excites me." },
+  { trait:'risk',       dir:-1, text:"I'd choose a safe, predictable task over an exciting but risky one." },
+  { trait:'structure',  dir:-1, text:"I don't mind unclear situations — I'd rather figure things out my own way." },
+  { trait:'commercial', dir:-1, text:"The business side of a deal interests me less than the legal side." },
+  { trait:'justice',    dir:-1, text:"I care more about a clever legal problem than the cause behind it." },
+  { trait:'precision',  dir:-1, text:"I'm a big-picture person — small details don't really bother me." },
+  { trait:'oral',       dir:-1, text:"Given a choice, I'd always write something instead of saying it out loud." },
+];
+
+/* =========================================================
+   CAREER SPECIALISATIONS  (20)
+========================================================= */
+const CAREERS = [
+  {
+    id:'litigation', name:'Litigation & Dispute Resolution',
+    tagline:'You build arguments for a living, and you like the room where they get tested.',
+    desc:"Court-facing practice — civil, commercial, or constitutional. The work rewards people who think fast under pressure, don't mind unpredictable hours, and get genuine satisfaction from winning an argument in real time, not just on paper.",
+    traits:{analytical:75, advocacy:95, research:70, people:65, risk:80, structure:35, commercial:40, justice:55, precision:60, oral:95},
+    salary:'₹6–14 LPA + court fees (varies widely by chamber & city)',
+    hiringOrgs:['Chambers of senior Supreme Court / High Court advocates','District & Sessions Court litigation practices','Litigation teams within full-service firms (e.g., Karanjawala & Co., DSK Legal)','Independent practice, typically after 3–5 years'],
+    skills:['Oral advocacy — arguing persuasively under real-time pressure','Drafting pleadings, petitions and applications with precision','Fast, accurate case-law research under time pressure','Explaining complex procedure to anxious clients in plain language'],
+    roadmap:{
+      firstMove:"Shadow a working litigator for even one week this month — court corridors teach you more about this path than any article will.",
+      internship:"District court chambers first, then a litigation-heavy High Court practice by your 3rd year — depth beats a famous name here.",
+      resource:"Read live judgments from your local High Court every week, not just landmark SC cases — that's the actual texture of the job.",
+      certification:"AIBE (All India Bar Examination) is required to practise; no further certification is mandatory, though an arbitration or ADR short course helps broaden your range early.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Get comfortable simply sitting through hearings — observation internships, no pressure to perform yet.'},
+        {phase:'3rd–4th year', text:'Start drafting under a litigator — pleadings, applications, written statements. Ask to argue small, low-stakes matters if allowed.'},
+        {phase:'Final year', text:'Target a PPO or a strong junior-ship with a litigator whose practice area you actually want to build toward.'},
+        {phase:'Yr 1–2 post-grad', text:'Clear AIBE, build your own small file load under your senior\'s supervision, and start tracking which practice area (civil, commercial, constitutional) genuinely holds your interest.'},
+      ]
+    }
+  },
+  {
+    id:'corporate', name:'Corporate & M&A',
+    tagline:'Deals, documents, deadlines — and you like being in the room when something big closes.',
+    desc:"Transactional practice at a law firm — due diligence, deal structuring, contracts. Rewards precision, comfort with long hours during live deals, and genuine interest in how businesses actually operate, not just the law wrapped around them.",
+    traits:{analytical:70, advocacy:35, research:55, people:55, risk:45, structure:70, commercial:95, justice:20, precision:90, oral:45},
+    salary:'₹9–22 LPA (fresher, Tier 1/2 firms)',
+    hiringOrgs:['AZB & Partners','Cyril Amarchand Mangaldas','Trilegal','Khaitan & Co','Shardul Amarchand Mangaldas'],
+    skills:['Due diligence — spotting the one issue buried in document 400 of 500','Drafting and negotiating transaction documents (SPA, SHA, term sheets)','Reading financial statements well enough to flag legal risk','Coordinating a live deal timeline across multiple counterparties'],
+    roadmap:{
+      firstMove:"Read one M&A deal's public disclosures end to end this week — the way corporate lawyers actually think becomes visible in the documents.",
+      internship:"Target Tier 1/2 corporate firms from your 3rd year onward — internships here convert to PPOs more than almost any other track.",
+      resource:"Follow 2–3 recent Indian M&A deals in the business press and try to guess the legal issues before reading the analysis.",
+      certification:"No mandatory certification; strong working knowledge of the Companies Act, SEBI regulations, and FEMA builds through practice, not coursework.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Build baseline comfort with the Companies Act and contract law — this is the vocabulary you\'ll live in.'},
+        {phase:'3rd–4th year', text:'Get into a Tier 1/2 firm internship; ask specifically for diligence and drafting work, not just research memos.'},
+        {phase:'Final year', text:'Convert internships into PPOs — corporate firms hire heavily off internship performance more than off-campus applications.'},
+        {phase:'Yr 1–2 post-grad', text:'Expect steep hours during live deals; use this period to find which sub-area (PE/VC, banking, general corporate) fits you before specialising further.'},
+      ]
+    }
+  },
+  {
+    id:'criminal', name:'Criminal Law',
+    tagline:'The stakes are someone\'s liberty, and that\'s exactly what pulls you in.',
+    desc:"Defence or prosecution practice. Demands genuine comfort with high-stakes uncertainty, strong oral advocacy, and the emotional resilience to work closely with people at the worst moments of their lives.",
+    traits:{analytical:60, advocacy:90, research:55, people:75, risk:85, structure:30, commercial:15, justice:75, precision:55, oral:90},
+    salary:'₹4–10 LPA (fresher; varies hugely — many build a practice, not a salary)',
+    hiringOrgs:['Criminal defence chambers','Public Prosecutor\'s office (via state government recruitment)','Legal aid organisations with a criminal defence wing','Independent practice'],
+    skills:['Cross-examination technique','Bail application drafting under real time pressure','Working fluency in the BNS, BNSS, and Evidence Act','Managing client relationships under high emotional stakes'],
+    roadmap:{
+      firstMove:"Sit in on a sessions court hearing this month — criminal court has a rhythm you can't learn from a textbook.",
+      internship:"Intern with both a defence chamber and a prosecutor's office if you can — the two teach opposite, equally useful instincts.",
+      resource:"Follow a handful of ongoing trials in the news and track how the arguments evolve hearing to hearing.",
+      certification:"AIBE is required to practise. No further certification is mandatory, though State Judicial Academy short courses on criminal procedure are useful if you're considering prosecution specifically.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Get comfortable in a courtroom as an observer — criminal court moves fast and it helps to lose the nerves early.'},
+        {phase:'3rd–4th year', text:'Start assisting on actual case files — bail applications, chargesheets, cross-examination prep.'},
+        {phase:'Final year', text:'Decide defence vs prosecution vs judiciary track — this is the year that decision actually starts to matter.'},
+        {phase:'Yr 1–2 post-grad', text:'Clear AIBE and build trial-court fluency fast — reputation in criminal practice is built case by case, visibly, in front of the same judges and opposing counsel repeatedly.'},
+      ]
+    }
+  },
+  {
+    id:'ip', name:'Intellectual Property',
+    tagline:'Half legal reasoning, half technical puzzle — and you like both halves.',
+    desc:"Patents, trademarks, copyright — prosecution or litigation. Rewards a genuinely analytical mind, patience with technical detail, and (for patents especially) comfort reading scientific or engineering material.",
+    traits:{analytical:85, advocacy:50, research:80, people:40, risk:35, structure:65, commercial:55, justice:20, precision:90, oral:40},
+    salary:'₹5–14 LPA (fresher; patent agents with a science background command more)',
+    hiringOrgs:['Anand & Anand','Remfry & Sagar','K&S Partners','Obhan & Associates','In-house IP teams at pharmaceutical and technology companies'],
+    skills:['Trademark and patent prosecution drafting','IP litigation and opposition proceedings','Reading technical/scientific specifications accurately (patents especially)','IP portfolio management and licensing negotiation'],
+    roadmap:{
+      firstMove:"Pick one trademark or patent dispute and read the full judgment, not a summary — IP reasoning has its own internal logic worth studying directly.",
+      internship:"Target IP boutique firms over generalist ones — the depth of exposure is significantly higher in a firm that only does IP.",
+      resource:"Follow the Delhi HC IP Division's recent orders — a small, trackable universe of cases that teaches the field fast.",
+      certification:"The Patent Agent Exam (conducted by the Indian Patent Office) is a genuine, practical differentiator for patent prosecution work — especially valuable if you have a science or engineering background.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Take every IP elective available and start reading landmark trademark/copyright cases for genuine interest, not just exams.'},
+        {phase:'3rd–4th year', text:'Intern at an IP boutique; ask specifically to work on both prosecution (filing) and litigation (disputes) if possible.'},
+        {phase:'Final year', text:'If patents interest you, check your eligibility for the Patent Agent Exam now — it\'s a real differentiator on a CV.'},
+        {phase:'Yr 1–2 post-grad', text:'Decide trademark/copyright vs patent specialisation — patent work rewards a technical background heavily, so this is the natural fork point.'},
+      ]
+    }
+  },
+  {
+    id:'humanrights', name:'Human Rights & Public Interest Law',
+    tagline:'You want your legal career to move the needle on something bigger than a client file.',
+    desc:"NGO, litigation-support, or public-interest litigation work. Rewards genuine social-justice motivation, comfort with under-resourced settings, and patience — impact here is often slow and structural, not a single dramatic win.",
+    traits:{analytical:55, advocacy:70, research:75, people:70, risk:55, structure:30, commercial:10, justice:98, precision:50, oral:65},
+    salary:'₹3–8 LPA (fresher; often lower than firm pay, weighted toward mission fit)',
+    hiringOrgs:['Human Rights Law Network (HRLN)','Commonwealth Human Rights Initiative (CHRI)','Vidhi Centre for Legal Policy','Lawyers Collective','Independent PIL practice, often alongside an NGO partnership'],
+    skills:['Drafting PILs and RTI applications effectively','Fact-finding and field investigation methodology','Working with affected communities respectfully and effectively','Policy advocacy writing for non-legal audiences'],
+    roadmap:{
+      firstMove:"Reach out to one NGO doing work you actually care about this week — not the most famous one, the one whose cause genuinely pulls you.",
+      internship:"Prioritise NGOs and legal-aid organisations over firm internships for at least one summer — the exposure is genuinely different.",
+      resource:"Read fact-finding reports (not just judgments) from organisations like PUCL or HRLN — they show how legal issues start on the ground.",
+      certification:"No mandatory certification; short courses in human rights law (offered by NLSIU, ISHR, and similar institutions) build credibility and network.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Volunteer with a legal aid clinic if your college has one — low-stakes way to test if this world fits you.'},
+        {phase:'3rd–4th year', text:'Take on a full NGO internship, ideally one with field or fact-finding components, not just desk research.'},
+        {phase:'Final year', text:'Decide between litigation-support roles, policy research, or a hybrid — the paths diverge meaningfully here.'},
+        {phase:'Yr 1–2 post-grad', text:'Expect lower starting pay than firm tracks; weigh this consciously against mission fit, and look for organisations with a track record of retaining and growing junior staff.'},
+      ]
+    }
+  },
+  {
+    id:'judiciary', name:'Judiciary (Judicial Services)',
+    tagline:'You want to be the one deciding, not just arguing.',
+    desc:"Civil Judge track via state judicial service exams. Demands exceptional discipline for exam prep, genuine comfort with structure and procedure, and a temperament suited to neutral, careful decision-making rather than advocacy.",
+    traits:{analytical:85, advocacy:25, research:70, people:50, risk:25, structure:90, commercial:15, justice:60, precision:90, oral:55},
+    salary:'₹50,000–80,000/month starting (state-dependent) + judicial benefits',
+    hiringOrgs:['State Judicial Service Commissions — entry is exclusively via competitive examination, not direct hiring'],
+    skills:['Exceptional bare-act fluency across CPC, CrPC/BNSS, and the Evidence Act','Speed and accuracy under strict examination time pressure','Judgment writing and structured legal drafting discipline','A neutral, procedurally rigorous decision-making temperament'],
+    roadmap:{
+      firstMove:"Pick one state's judiciary exam and actually read its last 2 years' question papers this week — the syllabus on paper and the real exam often differ.",
+      internship:"A District Court judge's chambers internship teaches you more about this actual job than any firm internship will.",
+      resource:"This is quite literally what the rest of @amateur_lawyers' judiciary content and handbooks are built for — use them.",
+      certification:"No certification substitutes for the actual state judicial service examination itself — that exam is the qualifying credential for this specific path.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Build bare-act fluency across CPC, CrPC/BNSS, Evidence Act, and Contract Law — the exam\'s real foundation.'},
+        {phase:'3rd–4th year', text:'Start solving previous years\' papers under timed conditions, not just reading notes passively.'},
+        {phase:'Final year', text:'Treat this as your primary focus if judiciary is the goal — most successful candidates start serious prep 12–18 months out.'},
+        {phase:'Yr 1–2 post-grad', text:'If not cleared yet, most candidates combine a litigation or teaching role with continued prep — cover the exam cycle for 2–3 states to maximise attempts.'},
+      ]
+    }
+  },
+  {
+    id:'academia', name:'Legal Academia & Research',
+    tagline:'You\'d rather spend a month on one hard question than a day on ten easy ones.',
+    desc:"Teaching, legal research, or think-tank work. Rewards deep intellectual curiosity, genuine comfort with long-form writing, and patience for work whose impact is measured in years, not case outcomes.",
+    traits:{analytical:90, advocacy:30, research:95, people:35, risk:20, structure:55, commercial:15, justice:60, precision:80, oral:40},
+    salary:'₹4–10 LPA (fresher researcher/teaching fellow; PhD track pays more long-term)',
+    hiringOrgs:['National Law Universities (teaching and research faculty)','Vidhi Centre for Legal Policy','Centre for Policy Research (CPR)','University law journals and research centres'],
+    skills:['Long-form academic writing and structured argumentation','Empirical and data-driven legal research methods','Navigating the peer-review and publication process','Teaching and pedagogical communication (if pursuing the teaching track)'],
+    roadmap:{
+      firstMove:"Write one genuinely original 1500-word legal analysis this month and send it to a law blog — the writing habit is the whole game here.",
+      internship:"Target legal think tanks (like Vidhi Centre for Legal Policy) or a professor's research assistantship over a firm internship.",
+      resource:"Read one full academic law journal article a week, cover to cover, including footnotes — it trains a different reading muscle than case law.",
+      certification:"An LLM — and often eventually a PhD — is close to a practical requirement for a long-term academic career, though not for entry-level research roles.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Start writing — case comments, blog posts, anything — publication history matters more here than anywhere else.'},
+        {phase:'3rd–4th year', text:'Get a research assistantship or think-tank internship; start seriously considering an LLM if academia is the long-term goal.'},
+        {phase:'Final year', text:'Apply for research fellowships or LLM programmes; academia rewards an early, visible track record.'},
+        {phase:'Yr 1–2 post-grad', text:'Most academic careers combine an LLM (often abroad or at a top NLU) with continued publication — treat this period as building a body of work, not just a CV line.'},
+      ]
+    }
+  },
+  {
+    id:'inhouse', name:'In-House Counsel',
+    tagline:'You want your advice to actually shape a business decision, not just sit in a file.',
+    desc:"Legal role inside a company (MNC or startup). Rewards commercial thinking, comfort being a generalist, and genuine interest in the business itself — you're one voice in the room, not the final word.",
+    traits:{analytical:60, advocacy:35, research:50, people:75, risk:50, structure:55, commercial:85, justice:25, precision:65, oral:60},
+    salary:'₹6–14 LPA (fresher; MNC) / ₹6–12 LPA + ESOPs (startup)',
+    hiringOrgs:['MNC legal teams (across sectors)','Startup legal/compliance teams','Big 4 legal & compliance arms','Global Capability Centre (GCC) legal teams'],
+    skills:['Contract drafting and redlining across a wide range of agreement types','Cross-functional communication — explaining legal risk to non-lawyers','Prioritisation — triaging many simultaneous, unrelated legal issues','Baseline commercial and business literacy'],
+    roadmap:{
+      firstMove:"Talk to one in-house counsel this month about an ordinary Tuesday in their job — the gap between the title and the daily reality is real.",
+      internship:"A startup legal internship (even unpaid/short) teaches you the generalist range this job actually needs, faster than a firm internship does.",
+      resource:"Follow a handful of startup general counsels on LinkedIn — the day-to-day texture of this job is genuinely underrepresented elsewhere.",
+      certification:"No mandatory certification; general corporate and compliance short courses help but aren't required to enter this path.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Build broad, not deep — contracts, basic compliance, employment law fundamentals across the board.'},
+        {phase:'3rd–4th year', text:'Consider a mixed path: firm internship for training, then a startup internship for generalist exposure.'},
+        {phase:'Final year', text:'Decide MNC (structure, stability) vs startup (breadth, ESOP risk/upside) based on what energised you more in internships.'},
+        {phase:'Yr 1–2 post-grad', text:'Expect to be the go-to generalist early on — this is when you discover whether you prefer staying broad or angling back toward a specialism.'},
+      ]
+    }
+  },
+  {
+    id:'adr', name:'Arbitration & ADR',
+    tagline:'You like the precision of litigation without needing a courtroom to get there.',
+    desc:"Domestic and international arbitration, mediation, conciliation. Rewards strong analytical and drafting skills, comfort with procedural complexity, and interest in cross-border or commercial disputes specifically.",
+    traits:{analytical:85, advocacy:70, research:75, people:50, risk:50, structure:65, commercial:60, justice:20, precision:80, oral:70},
+    salary:'₹7–16 LPA (fresher, specialised arbitration practices/firms)',
+    hiringOrgs:['Arbitration-focused independent chambers','Trilegal, AZB & Partners (arbitration practice groups)','Mumbai Centre for International Arbitration (MCIA) and similar institutions','International arbitration boutiques'],
+    skills:['Drafting arbitration clauses and procedural orders','Understanding institutional arbitration rules (ICC, SIAC, MCIA)','Cross-border procedural awareness for international disputes','Written advocacy — arbitration leans heavily on written submissions'],
+    roadmap:{
+      firstMove:"Read one full arbitral award this week — the reasoning style is distinct from a court judgment and worth studying on its own terms.",
+      internship:"Target arbitration-focused chambers or firm practice groups specifically — general litigation internships won't give you this depth.",
+      resource:"Follow ICC, SIAC, or domestic arbitration institution case digests — a genuinely trackable way to learn how disputes actually get resolved.",
+      certification:"Vis Moot participation and arbitration-specific diploma courses (e.g., a Chartered Institute of Arbitrators qualification) are genuine, well-recognised differentiators here.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Take an arbitration/ADR elective seriously — the subject rewards early depth more than most.'},
+        {phase:'3rd–4th year', text:'Moot in an arbitration-specific competition (Vis Moot and similar) — a genuinely respected credential in this niche.'},
+        {phase:'Final year', text:'Target arbitration practice groups within larger firms, or boutique arbitration chambers specifically.'},
+        {phase:'Yr 1–2 post-grad', text:'Build toward an arbitration-specific qualification and start tracking whether domestic or international arbitration suits you better — the two career tracks diverge.'},
+      ]
+    }
+  },
+  {
+    id:'tax', name:'Tax Law',
+    tagline:'You find the logic inside a complicated statute more satisfying than most people find anything.',
+    desc:"Direct and indirect tax advisory/litigation. Rewards exceptional analytical patience, comfort with dense and frequently-changing statutes, and genuine interest in how tax policy actually plays out in practice.",
+    traits:{analytical:90, advocacy:45, research:80, people:40, risk:35, structure:75, commercial:70, justice:25, precision:90, oral:40},
+    salary:'₹6–15 LPA (fresher; specialised tax practices/Big 4 legal arms)',
+    hiringOrgs:['Lakshmikumaran & Sridharan','Big 4 legal arms (Deloitte Legal, EY, KPMG, PwC)','DMD Advocates (Tax practice)','In-house tax teams at large corporates'],
+    skills:['Reading tax statutes, circulars and rulings directly rather than relying on summaries','GST and indirect tax compliance mechanics','Tax litigation drafting and representation before tribunals','Transfer pricing documentation basics, if international tax interests you'],
+    roadmap:{
+      firstMove:"Pick one recent GST or income-tax ruling and work through the full reasoning yourself before reading any commentary on it.",
+      internship:"Target tax practice groups at full-service firms, or Big 4 legal arms — both give strong structured exposure to this niche.",
+      resource:"Follow CBDT/CBIC circular updates directly — tax law changes fast, and this habit alone puts you ahead of most peers.",
+      certification:"No mandatory certification for tax law itself; a Chartered Accountancy qualification alongside your LLB is a genuine, though not required, differentiator for this specific path.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Take tax law electives seriously even if they feel dry now — the discipline compounds into real expertise later.'},
+        {phase:'3rd–4th year', text:'Intern with a tax-focused practice group; ask for both advisory and litigation exposure if possible.'},
+        {phase:'Final year', text:'Consider whether direct tax, indirect tax (GST), or transfer pricing specifically interests you most — the sub-specialisations diverge.'},
+        {phase:'Yr 1–2 post-grad', text:'Deepen into one sub-specialisation; tax practice rewards visible, narrow expertise over broad generalism.'},
+      ]
+    }
+  },
+  {
+    id:'family', name:'Family Law',
+    tagline:'You want your legal work to feel personal, not transactional.',
+    desc:"Divorce, custody, matrimonial disputes, succession. Rewards genuine emotional intelligence, patience with high-conflict situations, and comfort balancing legal precision with real human sensitivity.",
+    traits:{analytical:55, advocacy:70, research:50, people:90, risk:45, structure:50, commercial:20, justice:65, precision:60, oral:75},
+    salary:'₹4–10 LPA (fresher; strong practices build significant income over time)',
+    hiringOrgs:['Family law-focused litigation chambers','Mediation and conciliation centres attached to family courts','Independent practice','NGOs supporting matrimonial and custody cases'],
+    skills:['Mediation-style communication and de-escalation','Drafting divorce petitions, custody applications, and settlement agreements','Working across personal law systems (Hindu, Muslim, Christian, Parsi, secular law)','Managing emotionally difficult client relationships with care'],
+    roadmap:{
+      firstMove:"Sit in on family court proceedings (many are open) this month — the tone and pace differ enormously from other courts.",
+      internship:"Intern with a family law practitioner specifically, not a generalist litigator — the client-handling skills here are quite distinct.",
+      resource:"Read up on mediation and conciliation frameworks alongside pure family law — the two increasingly overlap in modern practice.",
+      certification:"Mediation certification (offered by many law schools and government-affiliated centres) is a genuine, practical differentiator for this path.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Take family law and ADR/mediation electives together — they reinforce each other unusually well.'},
+        {phase:'3rd–4th year', text:'Intern with a family law chamber; pay close attention to how they handle client conversations, not just drafting.'},
+        {phase:'Final year', text:'Consider mediation certification alongside litigation training — many family law practitioners do both.'},
+        {phase:'Yr 1–2 post-grad', text:'Build a practice slowly and locally — family law reputations are built through client trust and word of mouth more than firm brand.'},
+      ]
+    }
+  },
+  {
+    id:'competition', name:'Competition & Antitrust Law',
+    tagline:'You like thinking about markets almost as much as you like thinking about law.',
+    desc:"CCI practice — mergers, cartels, abuse of dominance. Rewards strong analytical and economic reasoning, comfort with regulatory procedure, and genuine interest in market structures and business strategy.",
+    traits:{analytical:85, advocacy:55, research:75, people:45, risk:45, structure:65, commercial:80, justice:30, precision:80, oral:50},
+    salary:'₹8–18 LPA (fresher; a small, specialised, well-paid niche)',
+    hiringOrgs:['Trilegal (Competition practice)','AZB & Partners','Shardul Amarchand Mangaldas (Competition Law practice)','Competition Commission of India (CCI), via government recruitment'],
+    skills:['Reading CCI orders and understanding merger control thresholds','Baseline market and industrial economics literacy','Drafting merger notification filings','Cartel and abuse-of-dominance investigation support'],
+    roadmap:{
+      firstMove:"Read one recent CCI order end to end this week — the reasoning blends law and basic economics in a way worth getting used to early.",
+      internship:"This is a small, concentrated niche — target the handful of firms with a genuine competition law practice group specifically.",
+      resource:"Follow CCI's recent orders and the competition law practice updates from major firms — a small enough field to track closely.",
+      certification:"No mandatory certification; competition law and economics short courses are a genuine differentiator given how small and specialised this field is.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Take a competition law elective if available, and read a basic industrial economics primer alongside it.'},
+        {phase:'3rd–4th year', text:'Intern specifically in a competition law practice group — generalist corporate internships won\'t substitute for this.'},
+        {phase:'Final year', text:'This niche rewards early, visible specialisation — a competition-law-focused CV stands out precisely because so few build one.'},
+        {phase:'Yr 1–2 post-grad', text:'Stay close to CCI\'s order docket; this is a small enough field that being visibly well-read in it is a genuine career advantage.'},
+      ]
+    }
+  },
+  {
+    id:'banking', name:'Banking & Finance Law',
+    tagline:'You like the corporate world, but structured, regulated deals interest you more than open-ended deal-making.',
+    desc:"Loan documentation, security creation, regulatory compliance for banks and NBFCs, structured finance. Rewards precision, comfort with heavily regulated processes, and genuine interest in how credit and lending actually work.",
+    traits:{analytical:75, advocacy:30, research:60, people:50, risk:35, structure:80, commercial:85, justice:15, precision:88, oral:35},
+    salary:'₹8–16 LPA (fresher, banking & finance practice groups)',
+    hiringOrgs:['Cyril Amarchand Mangaldas (Banking & Finance)','AZB & Partners','Khaitan & Co','L&L Partners','In-house legal teams at major banks and NBFCs'],
+    skills:['Reading and drafting loan and security documentation accurately','Working knowledge of RBI regulations and Master Directions','Due diligence on collateral and security structures','Coordinating across multiple lender/borrower counsel teams on a live deal'],
+    roadmap:{
+      firstMove:"Read one recent RBI Master Direction relevant to lending this week — the regulatory vocabulary is what separates strong banking-finance interns from generalist ones.",
+      internship:"Target the banking & finance practice group specifically within a full-service firm — it's usually distinct from general corporate.",
+      resource:"Follow RBI's press releases and circulars directly — banking lawyers effectively live inside regulatory updates.",
+      certification:"No mandatory certification; strong working knowledge of the SARFAESI Act, Companies Act, and RBI Master Directions builds through practice.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Build comfort with the Contract Act and Companies Act, then layer in basic RBI regulatory structure.'},
+        {phase:'3rd–4th year', text:'Intern specifically with a banking & finance practice group; ask to see loan and security documentation directly.'},
+        {phase:'Final year', text:'Convert internship performance into a PPO — this practice area hires steadily and predictably off strong interns.'},
+        {phase:'Yr 1–2 post-grad', text:'Expect document-heavy, deadline-driven work; depth in RBI regulatory nuance is what differentiates a strong 2nd-year associate here.'},
+      ]
+    }
+  },
+  {
+    id:'realestate', name:'Real Estate & Property Law',
+    tagline:'Title chains, land records, and long-term structural deals interest you more than fast-moving transactions.',
+    desc:"Property due diligence, title verification, RERA compliance, real estate transactions and disputes. Rewards patience with dense documentation, meticulous verification work, and comfort with both transactional and litigation-adjacent tasks.",
+    traits:{analytical:65, advocacy:40, research:70, people:55, risk:30, structure:75, commercial:60, justice:20, precision:90, oral:35},
+    salary:'₹5–12 LPA (fresher; real estate practice groups and boutique firms)',
+    hiringOrgs:['Cyril Amarchand Mangaldas (Real Estate)','J. Sagar Associates (JSA)','Real estate developer in-house legal teams','Boutique real estate and RERA-focused firms'],
+    skills:['Title due diligence — tracing an ownership chain accurately across decades of records','RERA compliance and documentation','Drafting sale deeds, lease agreements, and joint development agreements','Coordinating with sub-registrar offices and revenue authorities'],
+    roadmap:{
+      firstMove:"Try tracing a property's title chain (even a hypothetical one from a casebook) end to end this week — the verification logic is the core skill here.",
+      internship:"Intern with a real estate-focused firm or a developer's in-house legal team specifically — the documentation style is quite distinct from general corporate work.",
+      resource:"Read your state's RERA rules and a handful of RERA authority orders — the regulatory landscape varies meaningfully state to state.",
+      certification:"No mandatory certification; familiarity with state-specific stamp duty and registration rules is essential and is largely learned regionally, on the job.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Build comfort with property law fundamentals and the Transfer of Property Act.'},
+        {phase:'3rd–4th year', text:'Intern with a real estate practice group; ask specifically for title due diligence exposure, not just drafting.'},
+        {phase:'Final year', text:'Decide transactional (deals, RERA compliance) vs disputes (property litigation) — both exist within this specialisation.'},
+        {phase:'Yr 1–2 post-grad', text:'Build genuine regional expertise — real estate law is meaningfully different state to state, and depth in one region is valuable.'},
+      ]
+    }
+  },
+  {
+    id:'environmental', name:'Environmental Law',
+    tagline:'You want your legal work to intersect with something structurally bigger than any single client.',
+    desc:"Environmental clearances, pollution control litigation, climate and sustainability regulation, NGT practice. Rewards genuine interest in environmental policy, comfort with technical and scientific material, and patience with slow-moving regulatory processes.",
+    traits:{analytical:75, advocacy:65, research:80, people:50, risk:45, structure:55, commercial:25, justice:80, precision:70, oral:55},
+    salary:'₹4–10 LPA (fresher; NGT practices, environmental NGOs, specialised firms)',
+    hiringOrgs:['National Green Tribunal (NGT) practising chambers','Environmental law NGOs (e.g., Legal Initiative for Forest and Environment)','Corporate environmental compliance teams','Firms with a dedicated environment/climate practice group'],
+    skills:['Reading and applying environmental clearance frameworks (EIA notifications)','NGT procedure and practice','Working with scientific and technical reports as evidence','Policy analysis on climate and sustainability regulation'],
+    roadmap:{
+      firstMove:"Read one recent NGT order end to end this week — the tribunal's reasoning style blends legal and scientific evidence in a way worth studying directly.",
+      internship:"Intern with an NGT-practising chamber or an environmental NGO — general litigation internships won't give you this specific exposure.",
+      resource:"Follow India's environmental clearance and climate policy news directly — this field moves with regulation, not just case law.",
+      certification:"No mandatory certification; short courses on environmental law and policy, offered by several NLUs and environmental organisations, help build credibility.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Take environmental law electives seriously and start following major environmental litigation in the news.'},
+        {phase:'3rd–4th year', text:'Intern with an NGT chamber or environmental NGO; ask for exposure to both litigation and clearance/compliance work.'},
+        {phase:'Final year', text:'Decide litigation-focused practice vs policy/compliance-focused work — both are genuine tracks within this field.'},
+        {phase:'Yr 1–2 post-grad', text:'This remains a smaller, less firm-heavy field than most — expect to build a reputation through NGT visibility and NGO/policy networks.'},
+      ]
+    }
+  },
+  {
+    id:'techprivacy', name:'Technology, Data Privacy & Cyber Law',
+    tagline:'You want to be the lawyer who actually understands what the engineers are building.',
+    desc:"Data protection compliance (DPDP Act), cybersecurity regulation, tech contracts, platform liability. One of the fastest-growing practice areas in India right now — rewards genuine curiosity about technology, comfort with fast-changing law, and analytical precision.",
+    traits:{analytical:80, advocacy:35, research:75, people:50, risk:50, structure:60, commercial:70, justice:35, precision:80, oral:40},
+    salary:'₹6–15 LPA (fresher; a fast-growing, still relatively small specialised pool)',
+    hiringOrgs:['Ikigai Law','Spice Route Legal','Trilegal (Technology practice)','In-house privacy and legal teams at technology companies and startups'],
+    skills:['Working understanding of the DPDP Act, 2023 and its rules','Drafting privacy policies and data processing agreements','Baseline technical literacy — understanding how data actually flows through a product','Advising on cybersecurity incident response from a legal standpoint'],
+    roadmap:{
+      firstMove:"Read the DPDP Act, 2023 directly this week, not a summary of it — this is genuinely new law and reading the primary text puts you ahead of most peers.",
+      internship:"Target firms or in-house teams with a dedicated technology/privacy practice — this field is niche enough that generalist exposure won't teach it well.",
+      resource:"Follow the Ministry of Electronics & IT (MeitY) and Data Protection Board updates directly — the rules here are still actively being shaped.",
+      certification:"Consider privacy-specific certifications (such as CIPP/E from the IAPP) once you've confirmed genuine interest — not required to start, but a real, recognised differentiator.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Take any technology law or cyber law elective available, and build basic technical literacy about how apps/platforms actually handle data.'},
+        {phase:'3rd–4th year', text:'Intern with a firm or in-house team with genuine technology/privacy practice depth.'},
+        {phase:'Final year', text:'This is a young, fast-moving field — being visibly well-read on the DPDP Act\'s implementation is a real differentiator at this stage.'},
+        {phase:'Yr 1–2 post-grad', text:'Consider a privacy-specific certification; the field is growing fast enough that early, visible expertise compounds quickly.'},
+      ]
+    }
+  },
+  {
+    id:'insurance', name:'Insurance Law',
+    tagline:'You like the discipline of risk and the precision of a policy document.',
+    desc:"Insurance claims, regulatory compliance (IRDAI), policy drafting, insurance litigation. Rewards analytical precision, comfort with actuarial-adjacent reasoning, and patience with dense policy language.",
+    traits:{analytical:75, advocacy:55, research:65, people:45, risk:35, structure:80, commercial:65, justice:25, precision:85, oral:45},
+    salary:'₹5–11 LPA (fresher; insurance companies\' in-house teams and specialised firms)',
+    hiringOrgs:['Insurance company in-house legal and claims teams','Specialised insurance law firms','Dispute resolution practices handling insurance litigation','IRDAI-adjacent regulatory advisory teams'],
+    skills:['Reading and interpreting insurance policy wordings precisely','Understanding the IRDAI regulatory framework','Claims investigation and dispute assessment','Drafting and reviewing reinsurance and policy documentation'],
+    roadmap:{
+      firstMove:"Read one full insurance policy document end to end this week, including the exclusions — the precision this field rewards starts right there.",
+      internship:"Target an insurer's in-house legal/claims team or a specialised insurance law firm — general litigation won't teach this niche.",
+      resource:"Follow IRDAI's circulars and orders directly — the regulatory framework here shifts often enough to reward close tracking.",
+      certification:"No mandatory certification; Insurance Institute of India courses are a genuine, practical differentiator if you're aiming specifically for an in-house insurer role.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Build comfort with contract law fundamentals — insurance law is, at its core, a specialised application of contract principles.'},
+        {phase:'3rd–4th year', text:'Intern with an insurer\'s in-house team or an insurance-focused firm; ask for exposure to both claims and regulatory work.'},
+        {phase:'Final year', text:'Decide claims/litigation-side vs regulatory/compliance-side — both exist within this specialisation.'},
+        {phase:'Yr 1–2 post-grad', text:'Consider Insurance Institute of India coursework if pursuing an in-house insurer track specifically — it\'s recognised and genuinely useful there.'},
+      ]
+    }
+  },
+  {
+    id:'labour', name:'Labour & Employment Law',
+    tagline:'You\'re interested in the legal relationship between people and the organisations they work for.',
+    desc:"Employment contracts, workplace disputes, labour code compliance, POSH matters. Rewards genuine people-orientation, comfort mediating between employer and employee interests, and up-to-date knowledge of a rapidly consolidating area of law.",
+    traits:{analytical:60, advocacy:60, research:60, people:75, risk:40, structure:65, commercial:55, justice:55, precision:65, oral:60},
+    salary:'₹5–12 LPA (fresher; employment practice groups and in-house HR-legal roles)',
+    hiringOrgs:['Trilegal (Employment practice)','IndusLaw','In-house legal and HR teams at large employers','POSH compliance and workplace investigation consultancies'],
+    skills:['Drafting employment contracts and HR policies','Working knowledge of the new Labour Codes and their implementation','Conducting POSH inquiries fairly and rigorously','Advising on termination, restructuring, and severance compliance'],
+    roadmap:{
+      firstMove:"Read a summary of India's four new Labour Codes this week and note what's actually changed from the old regime — this is currently the single most-asked-about area in this field.",
+      internship:"Target an employment law practice group or an in-house HR-legal team — the client-handling style here is genuinely distinct from other corporate work.",
+      resource:"Follow updates on Labour Code implementation timelines by state — rollout has been staggered and uneven, and staying current is a real differentiator.",
+      certification:"POSH Internal Committee training/certification is a genuine, practical, and fairly quick differentiator for this specific path.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Take an employment/labour law elective and build baseline familiarity with the shift from old labour laws to the new Codes.'},
+        {phase:'3rd–4th year', text:'Intern with an employment practice group or in-house HR-legal team; ask for exposure to both drafting and dispute-handling.'},
+        {phase:'Final year', text:'Consider POSH training/certification — it\'s quick to obtain and genuinely useful across almost any employer.'},
+        {phase:'Yr 1–2 post-grad', text:'Build fluency in Labour Code compliance specifically — this is the area of most active regulatory change and the strongest current differentiator.'},
+      ]
+    }
+  },
+  {
+    id:'legalmedia', name:'Legal Journalism & Content',
+    tagline:'You\'d rather explain the law to ten thousand people than argue it in front of three judges.',
+    desc:"Legal reporting, case analysis writing, legal content creation, and legal education media. A newer, less traditional path — rewards strong writing ability, genuine curiosity across all areas of law, and comfort building an audience or byline rather than a client roster.",
+    traits:{analytical:65, advocacy:40, research:80, people:60, risk:55, structure:40, commercial:45, justice:55, precision:70, oral:60},
+    salary:'₹4–9 LPA (fresher, legal media roles) — independent creators\' income varies widely and isn\'t salary-shaped',
+    hiringOrgs:['Bar and Bench','LiveLaw','SCC Online (case commentary and editorial)','Independent legal content creation — building your own audience and brand'],
+    skills:['Turning a dense judgment into a clear, accurate summary fast','Legal research across unfamiliar practice areas on tight deadlines','Building and writing for an audience, not just a client','Basic content and social media literacy alongside legal accuracy'],
+    roadmap:{
+      firstMove:"Write one accurate, plain-language summary of a recent judgment this week and share it somewhere public — the muscle you're building is speed plus accuracy, together.",
+      internship:"Target legal media platforms directly for an editorial internship, or start building your own small audience alongside a traditional internship.",
+      resource:"Read how established legal journalists structure a case summary — the format (facts, issue, holding, significance) is a skill in itself.",
+      certification:"No formal certification; a visible writing portfolio — a blog, published case comments, or a following — matters far more here than credentials.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Start writing publicly, even informally — case comments, social posts, anything with your name on it.'},
+        {phase:'3rd–4th year', text:'Pursue an editorial internship at a legal media platform, or intentionally grow a niche audience of your own.'},
+        {phase:'Final year', text:'Decide institutional (joining a legal media platform) vs independent (building your own brand) — both are genuinely viable now.'},
+        {phase:'Yr 1–2 post-grad', text:'Consistency compounds fastest here — a steady publishing habit over 12–18 months builds more career capital than any single viral piece.'},
+      ]
+    }
+  },
+  {
+    id:'companysecretary', name:'Company Secretary & Corporate Governance',
+    tagline:'You want to be inside the boardroom\'s compliance machinery, not just advising it from outside.',
+    desc:"Corporate governance, statutory compliance, board process management, secretarial audit. Technically a parallel qualification (via ICSI) rather than a pure law-degree track, but a genuinely common and viable path for law graduates who want structured, compliance-heavy corporate work.",
+    traits:{analytical:65, advocacy:20, research:50, people:60, risk:25, structure:90, commercial:70, justice:15, precision:90, oral:45},
+    salary:'₹5–10 LPA (fresher CS with a law background; grows steadily with experience)',
+    hiringOrgs:['Corporate secretarial departments of listed companies','Company Secretary practising firms','Compliance and governance advisory teams at Big 4 firms','In-house governance teams at large corporates'],
+    skills:['Board and general meeting process management (notices, minutes, resolutions)','Statutory compliance tracking under the Companies Act','Secretarial audit and governance reporting','MCA e-filing and XBRL systems literacy'],
+    roadmap:{
+      firstMove:"Look into the ICSI examination structure this week if you haven't already — this path genuinely requires that parallel qualification, so knowing the timeline matters early.",
+      internship:"Intern with a practising Company Secretary or a listed company's secretarial department specifically — the workflow here is quite distinct from general corporate law.",
+      resource:"Follow MCA (Ministry of Corporate Affairs) circulars and compliance deadline updates — this field runs on regulatory calendars.",
+      certification:"Requires clearing the ICSI (Institute of Company Secretaries of India) examinations alongside or after your law degree — this is a genuine additional qualification, not optional for formally practising as a CS.",
+      timeline:[
+        {phase:'1st–2nd year', text:'Research and, if committed, register for the ICSI programme alongside your law degree — the two can be pursued in parallel.'},
+        {phase:'3rd–4th year', text:'Intern with a practising CS or a listed company\'s secretarial team; build comfort with board process and compliance calendars.'},
+        {phase:'Final year', text:'Aim to have cleared or be close to clearing the ICSI examinations — this materially affects your placement options.'},
+        {phase:'Yr 1–2 post-grad', text:'Complete ICSI requirements if not already done; the combined law + CS qualification is genuinely valued for governance-heavy corporate roles.'},
+      ]
+    }
+  },
+];
+
+/* =========================================================
+   STATE
+========================================================= */
+let currentPage = 0;
+const QUESTIONS_PER_PAGE = 5;
+const TOTAL_PAGES = Math.ceil(QUESTIONS.length / QUESTIONS_PER_PAGE);
+let answers = new Array(QUESTIONS.length).fill(null);
+let radarChartInstance = null;
+let studentName = '';
+let topThreeMatches = [];
+let selectedIdx = 0;
+let userTraitScores = {};
+
+function startQuiz(){
+  studentName = (document.getElementById('student-name').value || '').trim();
+  currentPage = 0;
+  showScreen('screen-quiz');
+  renderQuestionPage();
+}
+
+function openLibrary(){
+  renderLibrary();
+  showScreen('screen-library');
+}
+
+function renderLibrary(){
+  const wrap = document.getElementById('lib-grid');
+  wrap.innerHTML = CAREERS.map((c, i) => `
+    <div class="lib-card" id="lib-card-${i}">
+      <div class="lib-card-head" onclick="toggleLibCard(${i})">
+        <div>
+          <div class="lib-card-name">${c.name}</div>
+          <div class="lib-card-tagline">${c.tagline}</div>
+        </div>
+        <div class="lib-card-toggle" id="lib-toggle-${i}">+</div>
+      </div>
+      <div class="lib-card-body">
+        <div class="lcb-desc">${c.desc}</div>
+        <div class="lcb-grid">
+          <div class="lcb-block">
+            <span class="lcb-label">Key Skills</span>
+            <ul>${c.skills.map(s => `<li>${s}</li>`).join('')}</ul>
+          </div>
+          <div class="lcb-block">
+            <span class="lcb-label">Who Hires For This</span>
+            <ul>${c.hiringOrgs.map(o => `<li>${o}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <span class="lcb-label">Indicative Fresher CTC</span>
+        <div class="lcb-salary">${c.salary}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleLibCard(i){
+  const card = document.getElementById('lib-card-' + i);
+  const toggle = document.getElementById('lib-toggle-' + i);
+  const isOpen = card.classList.contains('expanded');
+  // collapse all others for a cleaner single-focus read
+  document.querySelectorAll('.lib-card').forEach(c => c.classList.remove('expanded'));
+  document.querySelectorAll('.lib-card-toggle').forEach(t => t.textContent = '+');
+  if(!isOpen){
+    card.classList.add('expanded');
+    toggle.textContent = '–';
+  }
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+const SCALE_COLORS = ['#C97878', '#E8A0A0', '#9C9584', '#5FB8BD', '#08A1A7'];
+
+function renderQuestionPage(){
+  const start = currentPage * QUESTIONS_PER_PAGE;
+  const end = Math.min(start + QUESTIONS_PER_PAGE, QUESTIONS.length);
+
+  document.getElementById('progress-num').textContent = 'PAGE ' + (currentPage+1) + ' / ' + TOTAL_PAGES;
+  document.getElementById('progress-fill').style.width = (currentPage/TOTAL_PAGES*100) + '%';
+  document.getElementById('back-btn').style.visibility = currentPage === 0 ? 'hidden' : 'visible';
+  document.getElementById('next-btn').textContent = currentPage === TOTAL_PAGES-1 ? 'See My Results →' : 'Next →';
+  document.getElementById('nav-warning').classList.remove('show');
+
+  const wrap = document.getElementById('q-page');
+  wrap.innerHTML = '';
+  for(let idx = start; idx < end; idx++){
+    const q = QUESTIONS[idx];
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.id = 'q-block-' + idx;
+
+    const topRow = document.createElement('div');
+    topRow.className = 'q-top-row';
+    topRow.innerHTML = `<div class="q-num-badge">${idx+1}</div><div class="q-of-total mono">QUESTION ${idx+1} OF ${QUESTIONS.length}</div>`;
+    block.appendChild(topRow);
+
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = q.text;
+    block.appendChild(qText);
+
+    const scaleWrap = document.createElement('div');
+    scaleWrap.className = 'scale-h';
+    for(let i = 0; i < 5; i++){
+      const val = i+1;
+      const btn = document.createElement('button');
+      btn.className = 'scale-circle' + (answers[idx]===val ? ' selected' : '');
+      btn.style.setProperty('--cc', SCALE_COLORS[i]);
+      btn.textContent = val;
+      btn.setAttribute('aria-label', 'Rate ' + val + ' of 5');
+      btn.onclick = () => selectAnswer(idx, val);
+      scaleWrap.appendChild(btn);
+    }
+    block.appendChild(scaleWrap);
+
+    const labels = document.createElement('div');
+    labels.className = 'scale-labels-h';
+    labels.innerHTML = '<span>Disagree</span><span>Agree</span>';
+    block.appendChild(labels);
+
+    wrap.appendChild(block);
+  }
+}
+
+function selectAnswer(idx, val){
+  answers[idx] = val;
+  const block = document.getElementById('q-block-' + idx);
+  block.classList.remove('unanswered');
+  document.getElementById('nav-warning').classList.remove('show');
+  const circles = block.querySelectorAll('.scale-circle');
+  circles.forEach((c, i) => c.classList.toggle('selected', i === val-1));
+}
+
+function nextPage(){
+  const start = currentPage * QUESTIONS_PER_PAGE;
+  const end = Math.min(start + QUESTIONS_PER_PAGE, QUESTIONS.length);
+  const unanswered = [];
+  for(let idx = start; idx < end; idx++){
+    if(answers[idx] === null) unanswered.push(idx);
+  }
+  if(unanswered.length > 0){
+    unanswered.forEach(idx => document.getElementById('q-block-' + idx).classList.add('unanswered'));
+    document.getElementById('nav-warning').classList.add('show');
+    document.getElementById('q-block-' + unanswered[0]).scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  currentPage++;
+  if(currentPage >= TOTAL_PAGES){
+    finishQuiz();
+  } else {
+    renderQuestionPage();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+function prevPage(){
+  if(currentPage > 0){
+    currentPage--;
+    renderQuestionPage();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+function finishQuiz(){
+  showScreen('screen-loading');
+  setTimeout(() => {
+    computeResults();
+    showScreen('screen-results');
+  }, 1100);
+}
+
+function restartQuiz(){
+  currentPage = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  showScreen('screen-intro');
+}
+
+/* =========================================================
+   SCORING
+========================================================= */
+function computeTraitScores(){
+  const sums = {}; const counts = {};
+  TRAITS.forEach(t => { sums[t.key] = 0; counts[t.key] = 0; });
+  QUESTIONS.forEach((q, i) => {
+    const a = answers[i];
+    if(a === null) return;
+    const effective = q.dir === 1 ? a : (6 - a); // flip reverse-scored items
+    sums[q.trait] += effective;
+    counts[q.trait] += 1;
+  });
+  const scores = {};
+  TRAITS.forEach(t => {
+    const avg = counts[t.key] ? sums[t.key]/counts[t.key] : 3;
+    scores[t.key] = Math.round(((avg - 1) / 4) * 100); // scale 1-5 -> 0-100
+  });
+  return scores;
+}
+
+function computeMatches(userScores){
+  const results = CAREERS.map(career => {
+    let sumSq = 0;
+    TRAITS.forEach(t => {
+      const diff = (userScores[t.key] - career.traits[t.key]);
+      sumSq += diff*diff;
+    });
+    const distance = Math.sqrt(sumSq);
+    const maxDistance = Math.sqrt(TRAITS.length * 100*100);
+    const similarity = Math.max(0, 100 - (distance/maxDistance*100));
+    return { career, similarity };
+  });
+  results.sort((a,b) => b.similarity - a.similarity);
+  return results;
+}
+
+/* =========================================================
+   RENDER RESULTS
+========================================================= */
+function computeResults(){
+  userTraitScores = computeTraitScores();
+  const matches = computeMatches(userTraitScores);
+  topThreeMatches = matches.slice(0,3);
+  selectedIdx = 0;
+
+  document.getElementById('case-no').textContent = Math.floor(1000 + Math.random()*9000);
+  document.getElementById('case-date').textContent = new Date().toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+  document.getElementById('picker-greeting').textContent = studentName
+    ? `${studentName}, three matches worth considering`
+    : 'Three matches worth considering';
+
+  renderPathCards();
+  selectPath(0);
+}
+
+function renderPathCards(){
+  const wrap = document.getElementById('path-cards');
+  wrap.innerHTML = topThreeMatches.map((m, i) => `
+    <button class="path-card ${i===selectedIdx ? 'selected' : ''}" onclick="selectPath(${i})">
+      <span class="rank-badge">RANK ${i+1}</span>
+      <div class="pc-name">${m.career.name}</div>
+      <div class="pc-pct mono">${Math.round(m.similarity)}% Trait Match</div>
+      <div class="pc-tagline">${m.career.tagline}</div>
+      <div class="pc-cta">${i===selectedIdx ? '✓ Plan showing below' : 'Get plan for this path →'}</div>
+    </button>
+  `).join('');
+}
+
+function selectPath(idx){
+  selectedIdx = idx;
+  const chosen = topThreeMatches[idx];
+  renderPathCards();
+
+  document.getElementById('sd-eyebrow').textContent = idx === 0 ? 'YOUR STRONGEST MATCH' : 'PLAN SELECTED FOR';
+  document.getElementById('sd-name').textContent = chosen.career.name;
+  document.getElementById('sd-badge').innerHTML = `${Math.round(chosen.similarity)}% Trait Match`;
+  document.getElementById('sd-desc').innerHTML = `<p>${chosen.career.desc}</p>`;
+  document.getElementById('sd-salary').textContent = chosen.career.salary;
+  document.getElementById('sd-skills').innerHTML = chosen.career.skills.map(s => `<li>${s}</li>`).join('');
+  document.getElementById('sd-hiring').innerHTML = chosen.career.hiringOrgs.map(o => `<li>${o}</li>`).join('');
+  document.getElementById('roadmap-for').textContent = `— for ${chosen.career.name}`;
+
+  // radar chart: user profile vs chosen career
+  const ctx = document.getElementById('radar-chart').getContext('2d');
+  if(radarChartInstance) radarChartInstance.destroy();
+  radarChartInstance = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels: TRAITS.map(t=>t.label),
+      datasets:[
+        {
+          label:'You',
+          data: TRAITS.map(t=>userTraitScores[t.key]),
+          backgroundColor:'rgba(8,161,167,0.25)',
+          borderColor:'#08A1A7',
+          borderWidth:2,
+          pointBackgroundColor:'#08A1A7',
+          pointRadius:2,
+        },
+        {
+          label: chosen.career.name,
+          data: TRAITS.map(t=>chosen.career.traits[t.key]),
+          backgroundColor:'rgba(232,160,160,0.20)',
+          borderColor:'#C97878',
+          borderWidth:2,
+          borderDash:[4,3],
+          pointBackgroundColor:'#C97878',
+          pointRadius:2,
+        }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        r:{
+          min:0, max:100,
+          ticks:{ display:false, stepSize:25 },
+          grid:{ color:'#E7E2D4' },
+          angleLines:{ color:'#E7E2D4' },
+          pointLabels:{ font:{ family:'IBM Plex Mono', size:9 }, color:'#6B6F70' }
+        }
+      }
+    }
+  });
+
+  // roadmap (NEW FEATURE) — reflects whichever of the 3 paths is selected
+  const rm = chosen.career.roadmap;
+  document.getElementById('rm-firstmove').textContent = rm.firstMove;
+  document.getElementById('rm-cert').textContent = rm.certification;
+  document.getElementById('rm-internship').textContent = rm.internship;
+  document.getElementById('rm-resource').textContent = rm.resource;
+  document.getElementById('rm-timeline').innerHTML = rm.timeline.map(row => `
+    <div class="tl-row">
+      <div class="tl-phase mono">${row.phase}</div>
+      <div class="tl-content">${row.text}</div>
+    </div>
+  `).join('');
+
+  buildPrintReport();
+}
+
+/* =========================================================
+   PRINT REPORT
+   A structured, professionally-formatted assessment report —
+   written to read like a considered counsellor's write-up,
+   not a raw data dump. Signed institutionally (CareerBrief's
+   assessment system), not attributed to an invented individual.
+========================================================= */
+function traitNarrative(scores){
+  const sorted = [...TRAITS].sort((a,b) => scores[b.key]-scores[a.key]);
+  const top2 = sorted.slice(0,2).map(t=>t.label.toLowerCase());
+  const low2 = sorted.slice(-2).map(t=>t.label.toLowerCase());
+  return `Across the 30 items in this assessment, your responses show the strongest lean toward <strong>${top2[0]}</strong> and <strong>${top2[1]}</strong>, `
+    + `with comparatively lower emphasis on <strong>${low2[1]}</strong> and <strong>${low2[0]}</strong>. `
+    + `That combination is a meaningful signal, not just a score — it points toward practice areas that reward exactly this profile, `
+    + `rather than areas that would ask you to work against your natural inclinations day to day.`;
+}
+
+function buildPrintReport(){
+  const top = topThreeMatches[selectedIdx];
+  const others = topThreeMatches.filter((_,i) => i !== selectedIdx);
+  const dateStr = new Date().toLocaleDateString('en-IN', {day:'2-digit', month:'long', year:'numeric'});
+  const caseNo = document.getElementById('case-no').textContent;
+
+  const pathBlocks = topThreeMatches.map((m,i) => `
+    <div class="pr-path-block">
+      <div class="pr-path-name">${i+1}. ${m.career.name} ${i===selectedIdx ? '(Selected for detailed plan)' : ''}</div>
+      <div class="pr-path-pct">${Math.round(m.similarity)}% Trait Match</div>
+      <p>${m.career.desc}</p>
+      <div class="pr-salary">Indicative fresher CTC: ${m.career.salary}</div>
+    </div>
+  `).join('');
+
+  const rm = top.career.roadmap;
+  const skillsHiringBlock = `
+    <div class="pr-roadmap-grid">
+      <div class="pr-rm-item"><span class="pr-rm-label">Key Skills This Path Rewards</span><div class="pr-rm-text">${top.career.skills.join(' · ')}</div></div>
+      <div class="pr-rm-item"><span class="pr-rm-label">Who Hires For This</span><div class="pr-rm-text">${top.career.hiringOrgs.join(' · ')}</div></div>
+    </div>
+  `;
+  const rmGrid = `
+    <div class="pr-roadmap-grid">
+      <div class="pr-rm-item"><span class="pr-rm-label">Do This First</span><div class="pr-rm-text">${rm.firstMove}</div></div>
+      <div class="pr-rm-item"><span class="pr-rm-label">Certification / Courses</span><div class="pr-rm-text">${rm.certification}</div></div>
+      <div class="pr-rm-item"><span class="pr-rm-label">Target For Internships</span><div class="pr-rm-text">${rm.internship}</div></div>
+      <div class="pr-rm-item"><span class="pr-rm-label">Read / Follow</span><div class="pr-rm-text">${rm.resource}</div></div>
+    </div>
+  `;
+  const timelineRows = rm.timeline.map(row => `
+    <div class="pr-timeline-row">
+      <div class="pr-phase">${row.phase}</div>
+      <div class="pr-text">${row.text}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('print-report').innerHTML = `
+    <div class="pr-letterhead">
+      <div class="pr-brand">CareerBrief</div>
+      <div class="pr-meta">RESULT NO. ${caseNo}<br>${dateStr}<br>@AMATEUR_LAWYERS</div>
+    </div>
+
+    <div class="pr-title">Legal Career Assessment Report</div>
+    <div class="pr-prepared-for">Prepared for ${studentName || 'Assessment Participant'}</div>
+
+    <div class="pr-section">
+      <h3>Assessment Summary</h3>
+      <p>${traitNarrative(userTraitScores)}</p>
+      <p>Based on responses to 30 assessment items spanning ten professional trait dimensions, three specialisations stood out as the strongest fits. All three are presented below — this report does not suggest there is only one "correct" path, since realistically, most students entering this stage of their career are choosing between a small set of genuinely viable options, not one predetermined answer.</p>
+    </div>
+
+    <div class="pr-section">
+      <h3>Your Top 3 Matches</h3>
+      ${pathBlocks}
+    </div>
+
+    <div class="pr-section">
+      <h3>Skill & Hiring Profile — ${top.career.name}</h3>
+      ${skillsHiringBlock}
+    </div>
+
+    <div class="pr-section">
+      <h3>Recommended First 12 Months — ${top.career.name}</h3>
+      <p>The plan below is built specifically for your top match. If you choose to pursue ${others[0].career.name} or ${others[1].career.name} instead, revisit CareerBrief and select that path before generating your report — the roadmap will update accordingly.</p>
+      ${rmGrid}
+      <div style="margin-top:10px;">${timelineRows}</div>
+    </div>
+
+    <div class="pr-signoff">
+      <div class="pr-sign-name">CareerBrief Assessment System</div>
+      <div class="pr-sign-role">Prepared by @amateur_lawyers</div>
+    </div>
+    <div class="pr-disclaimer">This report is generated from a structured self-assessment and is intended as a starting point for career exploration, not a substitute for one-on-one counselling. Salary figures are indicative approximations for fresher-level roles in India and vary by city, firm, and year.</div>
+  `;
+}
+</script>
+
+</body>
+</html>
